@@ -1,0 +1,222 @@
+---
+import { stations } from '../data/site';
+
+// One continuous signal that changes character at each station:
+// raw sound → smooth waveform → frames → sparse decisions → action.
+const W = 1000;
+const Y = 90;
+const xs = [125, 375, 625, 875];
+
+const f = (n: number) => n.toFixed(1);
+const pts: string[] = [`M0 ${Y}`];
+
+// Raw input: noisy, uneven waveform
+for (let x = 0; x <= xs[0]; x += 2) {
+  const a = 14 + 9 * Math.sin(x * 0.07) * Math.sin(x * 0.019);
+  pts.push(`L${f(x)} ${f(Y + a * Math.sin(x * 0.42) * Math.sin(x * 0.11 + 1))}`);
+}
+// Audio → Video: clean, decaying sine
+for (let x = xs[0]; x <= xs[1]; x += 2) {
+  const t = (x - xs[0]) / (xs[1] - xs[0]);
+  pts.push(`L${f(x)} ${f(Y - 22 * (1 - t * 0.6) * Math.sin((x - xs[0]) * 0.09))}`);
+}
+// Video → LLM: frames, a stepped signal
+{
+  const step = 25;
+  let y = Y;
+  for (let x = xs[1]; x < xs[2]; x += step) {
+    const k = (x - xs[1]) / step;
+    const ny = Y + [-18, 10, -6, 20, -14, 4, -20, 12, -4, 0][k % 10];
+    pts.push(`L${f(x)} ${f(y)}`, `L${f(x)} ${f(ny)}`);
+    y = ny;
+  }
+  pts.push(`L${f(xs[2])} ${f(y)}`, `L${f(xs[2])} ${Y}`);
+}
+// LLM → Agent: sparse pulses, decisions
+for (const p of [0.18, 0.42, 0.56, 0.8]) {
+  const x = xs[2] + p * (xs[3] - xs[2]);
+  pts.push(`L${f(x - 6)} ${Y}`, `L${f(x)} ${Y - 30}`, `L${f(x + 6)} ${Y}`);
+}
+pts.push(`L${xs[3]} ${Y}`);
+// Action: steady output
+pts.push(`L${W - 18} ${Y}`);
+const d = pts.join(' ');
+---
+
+<section class="signal" aria-labelledby="signal-title">
+  <h2 id="signal-title" class="visually-hidden">Work by topic</h2>
+  <svg viewBox={`0 0 ${W} 180`} role="img" aria-label="A signal passes through four stages: Audio, Video, LLM and Agent" preserveAspectRatio="xMidYMid meet">
+    <path class="trace" d={d} pathLength="1" />
+    <path class="arrow" d={`M${W - 22} ${Y - 7} L${W - 8} ${Y} L${W - 22} ${Y + 7}`} />
+    {
+      xs.map((x, i) => (
+        <g class="node" style={`--i:${i}`}>
+          <circle cx={x} cy={Y} r="11" />
+          <text x={x} y={Y + 44} text-anchor="middle">{stations[i].role}</text>
+        </g>
+      ))
+    }
+  </svg>
+  <ol class="stations">
+    {
+      stations.map((s) => (
+        <li>
+          <a href={s.href}>
+            <span class="name">{s.name}</span>
+            <span class="line">{s.line}</span>
+            <span class="count">{s.count} {s.count === 1 ? 'project' : 'projects'} on GitHub</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .signal {
+    margin: 3.5rem 0 1rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .trace,
+  .arrow {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .trace {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 2.4s cubic-bezier(0.45, 0.05, 0.3, 1) 0.2s forwards;
+  }
+
+  .arrow {
+    opacity: 0;
+    animation: on 0.3s ease 2.5s forwards;
+  }
+
+  .node circle {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    animation: lit 0.4s ease forwards;
+    animation-delay: calc(0.55s + var(--i) * 0.5s);
+  }
+
+  .node text {
+    font-family: var(--sans);
+    font-size: 15px;
+    fill: var(--muted);
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes on {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes lit {
+    to {
+      fill: var(--signal);
+      stroke: var(--signal);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trace {
+      stroke-dashoffset: 0;
+    }
+    .arrow {
+      opacity: 1;
+    }
+    .node circle {
+      fill: var(--signal);
+      stroke: var(--signal);
+    }
+  }
+
+  .stations {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+
+  .stations a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-decoration: none;
+    padding-top: 0.9rem;
+    border-top: 2px solid var(--ink);
+    height: 100%;
+  }
+
+  .stations a:hover {
+    color: var(--ink);
+    border-top-color: var(--signal);
+  }
+
+  .name {
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .stations a:hover .name {
+    color: var(--signal);
+  }
+
+  .line {
+    color: var(--ink);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .count {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 760px) {
+    .stations {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.75rem 1.25rem;
+    }
+    .node text {
+      display: none;
+    }
+    svg {
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

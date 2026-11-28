@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  posts: CollectionEntry<'writing'>[];
+}
+
+const { posts } = Astro.props;
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<ul class="posts">
+  {
+    posts.map((p) => (
+      <li lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+        <time datetime={fmt(p.data.date)}>{fmt(p.data.date)}</time>
+        <div>
+          <a href={`/writing/${p.id}/`}>{p.data.title}</a>
+          <p>{p.data.summary}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.1rem 0 1.2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  time {
+    color: var(--muted);
+    font-size: var(--step--1);
+    padding-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    font-size: var(--step-1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+    max-width: 60ch;
+  }
+
+  @media (max-width: 560px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>

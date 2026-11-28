@@ -1,0 +1,121 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing');
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const lang = post.data.lang === 'zh' ? 'zh-CN' : 'en';
+const date = post.data.date.toISOString().slice(0, 10);
+---
+
+<Base title={post.data.title} description={post.data.summary} lang={lang}>
+  <article class="wrap">
+    <header>
+      <p class="meta"><time datetime={date}>{date}</time></p>
+      <h1>{post.data.title}</h1>
+      <p class="summary">{post.data.summary}</p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="back"><a href="/writing/">Back to all writing</a></p>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding-top: clamp(2rem, 6vw, 4rem);
+  }
+
+  .meta {
+    color: var(--muted);
+    font-size: var(--step--1);
+    margin: 0 0 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1 {
+    font-size: var(--step-3);
+  }
+
+  .summary {
+    color: var(--muted);
+    font-size: var(--step-1);
+    margin: 1rem 0 0;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .prose {
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    line-height: 1.75;
+    margin-top: 2rem;
+  }
+
+  .prose :global(h2) {
+    font-family: var(--sans);
+    font-size: var(--step-1);
+    margin: 2.5rem 0 0.75rem;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 1.1rem;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 0.35rem;
+  }
+
+  .prose :global(blockquote) {
+    margin: 0 0 1.5rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--signal);
+    color: var(--muted);
+  }
+
+  .prose :global(blockquote p) {
+    margin: 0;
+  }
+
+  .prose :global(pre) {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    padding: 1rem 1.1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0 0 1.5rem;
+  }
+
+  .prose :global(:not(pre) > code) {
+    font-size: 0.88em;
+    background: var(--white);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  .prose :global(table) {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    border-collapse: collapse;
+    margin: 0 0 1.5rem;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 0.4rem 1rem 0.4rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .back {
+    margin-top: 3rem;
+  }
+</style>

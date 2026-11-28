@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import SignalPath from '../components/SignalPath.astro';
+import PostList from '../components/PostList.astro';
+import { selected } from '../data/site';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('writing'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+
+<Base>
+  <section class="hero wrap wide">
+    <h1>Turning large models into systems that hear, see, reason and act.</h1>
+    <p class="lede">
+      I design and build production AI on Azure: realtime voice, video understanding, LLM
+      applications and the agents that tie them together. I also work on smart-hardware products,
+      where the model has to fit a real device and a real price.
+    </p>
+    <SignalPath />
+  </section>
+
+  <section class="wrap wide block" aria-labelledby="selected-title">
+    <h2 id="selected-title">Selected work</h2>
+    <ul class="work">
+      {
+        selected.map((w) => (
+          <li>
+            <a href={w.href}>{w.name}</a>
+            <p>{w.what}</p>
+            <span class="hub">in {w.hub}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap wide block" aria-labelledby="writing-title">
+    <h2 id="writing-title">Writing</h2>
+    <PostList posts={posts} />
+    <p class="more"><a href="/writing/">All writing</a></p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(2.5rem, 8vw, 6rem);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 650;
+    max-width: 17ch;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .lede {
+    max-width: 58ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 1.5rem 0 0;
+  }
+
+  .block {
+    margin-top: clamp(4rem, 9vw, 6.5rem);
+  }
+
+  .block h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1.25rem;
+  }
+
+  .work {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 3rem;
+  }
+
+  .work li {
+    padding: 1.1rem 0 1.3rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .work a {
+    font-size: var(--step-1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .work p {
+    margin: 0.4rem 0 0.5rem;
+    max-width: 52ch;
+  }
+
+  .hub {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .more {
+    margin-top: 1.25rem;
+  }
+
+  @media (max-width: 760px) {
+    .work {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
