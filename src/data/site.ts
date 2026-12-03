@@ -37,12 +37,18 @@ export const stations = [
     name: 'Agent',
     role: 'Act',
     line: 'Orchestration, identity, observability, web grounding',
-    count: 7,
+    count: 8,
     href: 'https://github.com/henrynn/agent',
   },
 ] as const;
 
 export const selected = [
+  {
+    name: 'Compliance agents for cross-border investment',
+    what: 'A multi-agent MVP that watches regulators, turns updates into candidate rules, assesses investment proposals and flags portfolio impact, with human review at every approval.',
+    hub: 'agent',
+    href: 'https://github.com/henrynn/agent/tree/main/bank-compliance-agent',
+  },
   {
     name: 'Web search for agents, measured',
     what: 'Grounding with Bing, the Web Search Tool and Web IQ wired into the same agent, with latency benchmarks and a comparison report.',
