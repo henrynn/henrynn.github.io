@@ -67,10 +67,4 @@ export const selected = [
     hub: 'agent',
     href: 'https://github.com/henrynn/agent/tree/main/observability-appinsights',
   },
-  {
-    name: 'Hybrid local and cloud agents',
-    what: 'A GitHub Copilot SDK orchestrator that hands work, checkpoints and memory between a local MCP runtime and a cloud agent.',
-    hub: 'agent',
-    href: 'https://github.com/henrynn/agent/tree/main/ghcopilot-hybrid-orch',
-  },
 ];
